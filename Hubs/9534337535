@@ -30,6 +30,7 @@ local hook; hook = hookmetamethod(game, "__namecall", newcclosure(function(self,
        rem = self
      elseif #args == 2 and (typeof(args[1]) == "Instance" and args[1] == game.Players.LocalPlayer.Character.FindFirstChildOfClass(game.Players.LocalPlayer.Character, "Tool")) and typeof(args[2]) == "Instance" and args[2].IsDescendantOf(args[2], workspace.Monsters) then
        for _ = 1, 50 do self.FireServer(self, unpack(args)) end
+       rem = self
     end
   end
   return hook(self, ...)
