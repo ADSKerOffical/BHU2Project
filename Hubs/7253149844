@@ -62,13 +62,37 @@ end
 tab.newButton("Get glock", "You get a Glock for further functions", function()
     if not (game.Players.LocalPlayer.Character:FindFirstChild("Glock") or game.Players.LocalPlayer.Backpack:FindFirstChild("Glock")) then
        local pos = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame
-       repeat task.wait()
-         game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = Workspace.Uniform["SCP MTF"].ClickPart.CFrame
-         fireproximityprompt(Workspace.Uniform["SCP MTF"].ClickPart.ProximityPrompt, 0)
-       until game.Players.LocalPlayer.Backpack:FindFirstChild("Glock")
+       for _, part in next, game.Workspace.Room:GetChildren() do
+          if part:IsA("BasePart") and part:FindFirstChildOfClass("ProximityPrompt") and part.ProximityPrompt.ActionText == "Glock" then
+             game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = part.CFrame
+               repeat task.wait()
+                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = part.CFrame
+                fireproximityprompt(part.ProximityPrompt, 0)
+            until game.Players.LocalPlayer.Backpack:FindFirstChild("Glock")
+          end
+       end
        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = pos
      else 
         local tool = game.Players.LocalPlayer.Character:FindFirstChild("Glock") or game.Players.LocalPlayer.Backpack:FindFirstChild("Glock")
+        tool.Parent = game.Players.LocalPlayer.Character
+    end 
+end)
+
+tab.newButton("Get Shotgun", "It will be needed for most functions", function()
+    if not (game.Players.LocalPlayer.Character:FindFirstChild("Shotgun") or game.Players.LocalPlayer.Backpack:FindFirstChild("Shotgun")) then
+       local pos = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame
+       for _, part in next, game.Workspace.Room:GetChildren() do
+          if part:IsA("BasePart") and part:FindFirstChildOfClass("ProximityPrompt") and part.ProximityPrompt.ActionText == "Shotgun" then
+            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = part.CFrame
+            repeat task.wait()
+              game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = part.CFrame
+              fireproximityprompt(part.ProximityPrompt, 0)
+           until game.Players.LocalPlayer.Backpack:FindFirstChild("Shotgun")
+         end
+       end
+       game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = pos
+     else 
+        local tool = game.Players.LocalPlayer.Character:FindFirstChild("Shotgun") or game.Players.LocalPlayer.Backpack:FindFirstChild("Shotgun")
         tool.Parent = game.Players.LocalPlayer.Character
     end 
 end)
@@ -231,8 +255,7 @@ tab.newButton("The core of suffering", "You god...", function()
              tool.ToolTip = table.concat(str1) .. " TRUE CORE OF SUFFERING " .. table.concat(str2)
           end
        until not tool or tool.Parent == nil
-    end) -- Я давным-давно сгнил изнутри, пожалуйста, избавьте меня от этой фрустрации. И да, на удивление я русский
-    -- Я знаю, что всем похуй на меня, но я всё жду, пока кто-то пробьет мою стену социофобии и напишет мне хоть точечку. Ну, зато я дарю это счастье вам. Мой альтруизм ещё не полностью выгорел
+    end)
 
     local handle = Instance.new("Part", tool)
     handle.Name = "Handle"
@@ -334,7 +357,7 @@ end
                    Transparency = 1
                 }):Play()
              end
-          end) -- ADSKerOfficial
+          end)
           
           local sound = Instance.new("Sound", sphere)
           sound.SoundId = "http://www.roblox.com/asset/?id=11984351"
@@ -707,6 +730,7 @@ game.Players.LocalPlayer.Character.Humanoid:ChangeState("GettingUp")
   Button2.Position = UDim2.new(0.82, 0, 0.6, 0)
   Button2.Text = "Get up"
   Button2.Parent = screenGui
+  Button2:SetAttribute("Enabled", false)
   
   Button2.MouseButton1Click:Connect(function()
      game.Players.LocalPlayer.Character.Humanoid:ChangeState("GettingUp")
@@ -741,7 +765,9 @@ tool.Activated:Connect(function()
                   if not par:IsDescendantOf(game.Players.LocalPlayer.Character) and par.Parent:FindFirstChildOfClass("Humanoid") then
                      local humanoid = par.Parent:FindFirstChildOfClass("Humanoid")
                      sound:Play()
-                     game.Players.LocalPlayer.Character.HumanoidRootPart.AssemblyLinearVelocity = (humanoid.RootPart.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).Unit * -250
+                     if Button2:GetAttribute("Enabled") then
+                        game.Players.LocalPlayer.Character.HumanoidRootPart.AssemblyLinearVelocity = (humanoid.RootPart.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).Unit * -250
+                     end
                      if glockTool == nil or not glockTool:FindFirstChild("Event") then
                         glockTool = getGlockInstanceFromAny()
                      end
@@ -758,6 +784,17 @@ tool.Activated:Connect(function()
    end
    tool:SetAttribute("Jarona_Act", true)
 end)
+
+   local Button3 = Button2:Clone()
+   Button3.Text = "Knockback after hit"
+   Button3.Position = UDim2.new(0.88, 0, 0.6, 0)
+   Button3.BackgroundColor3 = Color3.new(1, 0, 0)
+   Button3.Parent = screenGui
+   
+   Button3.MouseButton1Click:Connect(function()
+      Button2:SetAttribute("Enabled", not Button2:GetAttribute("Enabled"))
+      Button3.BackgroundColor3 = if Button2:GetAttribute("Enabled") then Color3.new(0, 0.8, 0) else Color3.new(1, 0, 0)
+   end)
 
     tool.Equipped:Connect(function()
        screenGui.Enabled = true
